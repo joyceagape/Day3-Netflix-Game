@@ -12,12 +12,15 @@ def load():
 df = load()
 
 def new_question():
-    answer = df.sample(1).iloc[0]
-    wrong = df[df.title != answer.title].sample(3).title.tolist()
+    choice = st.session_state.get("type_choice", "All")
+    pool = df if choice == "All" else df[df.type == choice]
+    answer = pool.sample(1).iloc[0]
+    wrong = pool[pool.title != answer.title].sample(3).title.tolist()
     options = wrong + [answer.title]
     random.shuffle(options)
     st.session_state.q = (answer, options)
     st.session_state.answered = False
+    st.sidebar.selectbox("Content type", ["All", "Movie", "TV Show"], key="type_choice", on_change=new_question)
 
 if "score" not in st.session_state:
     st.session_state.score = 0
