@@ -1,0 +1,46 @@
+import random
+import pandas as pd
+import streamlit as st
+
+st.set_page_config(page_title="Guess the Netflix Title", page_icon="🎬")
+
+@st.cache_data
+def load():
+    d = pd.read_csv("data/netflix_titles.csv")
+    return d.dropna(subset=["title", "description", "release_year", "listed_in"])
+
+df = load()
+
+def new_question():
+    answer = df.sample(1).iloc[0]
+    wrong = df[df.title != answer.title].sample(3).title.tolist()
+    options = wrong + [answer.title]
+    random.shuffle(options)
+    st.session_state.q = (answer, options)
+    st.session_state.answered = False
+
+if "score" not in st.session_state:
+    st.session_state.score = 0
+    st.session_state.total = 0
+    new_question()
+
+answer, options = st.session_state.q
+
+st.title("🎬 Guess the Netflix Title")
+st.caption(f"Score: {st.session_state.score}/{st.session_state.total}")
+
+st.write(f"**{answer.type}** | {answer.release_year} | {answer.listed_in}")
+st.write(answer.description)
+
+choice = st.radio("Which title is it?", options, index=None)
+
+if st.button("Submit") and choice and not st.session_state.answered:
+    st.session_state.answered = True
+    st.session_state.total += 1
+    if choice == answer.title:
+        st.session_state.score += 1
+        st.success("Correct!")
+    else:
+        st.error(f"Wrong. It was: {answer.title}")
+
+st.button("Next question", on_click=new_question)
