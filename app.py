@@ -34,6 +34,9 @@ st.caption(f"Score: {st.session_state.score}/{st.session_state.total}")
 
 st.write(f"**{answer.type}** | {answer.release_year} | {answer.listed_in}")
 st.write(answer.description)
+with st.expander("Need a hint?"):
+    st.write(f"Country: {answer.country if pd.notna(answer.country) else 'Unknown'}")
+    st.write(f"Director: {answer.director if pd.notna(answer.director) else 'Unknown'}")
 
 choice = st.radio("Which title is it?", options, index=None)
 
